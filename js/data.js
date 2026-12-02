@@ -1,0 +1,96 @@
+// ===== Данные: машины, водители, трассы =====
+// Машины срисованы по фото (без марок): параметры для процедурной отрисовки.
+const CARS = [
+  { id: 'shuttle', name: 'Вайт Шаттл', desc: 'Белый 6‑местный, крыша‑арка, спортивные диски',
+    body: '#f3f5f7', trim: '#1c1f25', roof: 'arch', roofColor: '#f3f5f7', roofUnder: '#20242b',
+    seats: '#e8d2a4', rows: 3, wheels: 'sport', rim: '#c9ccd3', tail: 'led', trunk: false,
+    stats: { speed: 7, accel: 6, handling: 7, mass: 6 } },
+  { id: 'classic', name: 'Сильвер Классик', desc: 'Серебристый ветеран, бежевые диваны, белый тент',
+    body: '#c5cad1', trim: '#2b2b2b', roof: 'flat', roofColor: '#f2eee4', roofUnder: '#e4ddcd',
+    seats: '#e6c792', rows: 3, wheels: 'steel', rim: '#9aa1aa', tail: 'round', rearRack: true,
+    stats: { speed: 6, accel: 7, handling: 6, mass: 6 } },
+  { id: 'bordeaux', name: 'Бордо Лимо', desc: 'Чёрный лак, стёганые бордовые сиденья',
+    body: '#15171c', trim: '#0b0b0d', roof: 'flat', roofColor: '#efebe1', roofUnder: '#ddd6c6',
+    seats: '#7b2c28', quilt: true, rows: 3, wheels: 'steel', rim: '#b4b8bf', tail: 'round', rearRack: true,
+    stats: { speed: 7, accel: 5, handling: 5, mass: 8 } },
+  { id: 'graphite', name: 'Графит', desc: 'Тёмно‑серый, чёрная крыша, двухцветные сиденья',
+    body: '#4c4f55', trim: '#1b1b1d', roof: 'flat', roofColor: '#2a2c31', roofUnder: '#1d1f23',
+    seats: '#9c9c9c', seats2: '#2f2f33', rows: 2, wheels: 'steel', rim: '#8f959d', tail: 'round', rearRack: true,
+    stats: { speed: 6, accel: 7, handling: 7, mass: 5 } },
+  { id: 'micro', name: 'Микро Купе', desc: 'Закрытый чёрный микрокар, LED‑фонари',
+    body: '#0d0e11', trim: '#2a2b2f', roof: 'cabin', roofColor: '#0d0e11', roofUnder: '#000',
+    seats: '#cfcfcf', rows: 1, wheels: 'alloy', rim: '#d5d7db', tail: 'led', hub: '#2f6fd6',
+    stats: { speed: 8, accel: 5, handling: 6, mass: 5 } },
+  { id: 'evo', name: 'Эволюшн', desc: 'Белый, корона, неоновые колонки, огромный багажник',
+    body: '#f1f2f4', trim: '#1a1b1e', roof: 'arch', roofColor: '#f1f2f4', roofUnder: '#1d1f23',
+    seats: '#1d2027', rows: 2, wheels: 'alloy', rim: '#9da2a9', tail: 'ledbig', trunk: true,
+    stats: { speed: 7, accel: 6, handling: 6, mass: 8 } },
+  { id: 'retro', name: 'Ретро Шампань', desc: 'Шампань, серебряные дуги, коричневая кожа',
+    body: '#cdbfa3', trim: '#9ea3a9', roof: 'hoops', roofColor: '#3a3a3a', roofUnder: '#2a2a2a',
+    seats: '#6c3a25', rows: 1, wheels: 'dark', rim: '#2d2f33', tail: 'round',
+    stats: { speed: 6, accel: 8, handling: 8, mass: 4 } },
+  { id: 'van', name: 'Клин‑Вэн', desc: 'Белый фургон iClean, номер Е457АТ 977. Тяжёлый и быстрый',
+    body: '#f4f5f6', trim: '#1d1e22', roof: 'van', roofColor: '#f4f5f6', roofUnder: '#ddd',
+    seats: '#333', rows: 1, wheels: 'van', rim: '#c9ccd1', tail: 'round',
+    stats: { speed: 8, accel: 4, handling: 4, mass: 10 } },
+  { id: 'sedan', name: 'Чёрный седан', desc: 'Чёрный низкий седан, номер С133ТМ 797, «воплощение зла»',
+    body: '#111214', trim: '#0b0b0c', roof: 'cabin', roofColor: '#111214', roofUnder: '#000',
+    seats: '#222', rows: 1, wheels: 'alloy', rim: '#555', tail: 'led',
+    stats: { speed: 9, accel: 7, handling: 6, mass: 7 } },
+];
+
+// Водители: двое по фото + двое дополнительных
+const DRIVERS = [
+  { id: 'beard', name: 'Борода', desc: 'Лысина, длинная седая борода, синее поло, глаза‑блюдца',
+    skin: '#f1c9a9', hair: null, beard: '#6d5f53', beardLen: 1.0, shirt: '#3e6fb8', collar: true,
+    eyes: 'big', brows: '#7a6a5c', pants: '#2f4466' },
+  { id: 'chief', name: 'Шеф', desc: 'Аккуратная стрижка, короткая борода, чёрная футболка с тройкой',
+    skin: '#efc4a4', hair: '#5b3b23', beard: '#3b2a1e', beardLen: 0.45, shirt: '#141414', logo: true,
+    eyes: 'calm', brows: '#4a3220', pants: '#23262d' },
+  { id: 'p3', name: 'Игрок 3', desc: 'Чёрная кепка, очки, длинная борода, фиолетовая куртка',
+    skin: '#e9bfa0', hair: '#2b2b2b', beard: '#4a3f38', beardLen: 0.9, shirt: '#5b2d8e', cap: '#1d1d1f', glasses: true,
+    eyes: 'calm', brows: '#3b2f28' },
+  { id: 'p4', name: 'Игрок 4', desc: 'Лисья шапка, тёмная борода, меховая накидка',
+    skin: '#e8b99a', hair: '#b8743a', beard: '#2a2220', beardLen: 0.7, shirt: '#4a3326', cap: '#c27b3e',
+    eyes: 'calm', brows: '#3a2a20' },
+  { id: 'p5', name: 'Игрок 5', desc: 'Лысый, рыжая борода, белый хоккейный свитер',
+    skin: '#f0c4a6', hair: null, beard: '#8a4f2a', beardLen: 0.45, shirt: '#f2f2f2', collar: true,
+    eyes: 'calm', brows: '#8a5a3a' },
+  { id: 'p6', name: 'Игрок 6', desc: 'Длинные каштановые волосы, чёрное пальто, салатовая рубашка',
+    skin: '#f3cdb4', hair: '#6b3f22', beard: null, shirt: '#1d1d1f', collar: true,
+    eyes: 'calm', brows: '#5a3820' },
+];
+
+// Темы трасс
+const THEMES = {
+  warehouse: { sky: ['#2c3038', '#4d5562'], fog: '#4d5562', ground: ['#8b8780', '#837f78'],
+    road: ['#9e9a92', '#97938b'], rumble: ['#d9453a', '#efefef'], lane: '#f2c94c',
+    side: ['rack', 'rack', 'banner', 'boxes', 'scrubberParked', 'lamp'], bg: 'warehouse' },
+  golf: { sky: ['#6fb6f0', '#cfe9fb'], fog: '#cfe9fb', ground: ['#5fae4a', '#58a344'],
+    road: ['#6e6e72', '#69696d'], rumble: ['#f5f5f5', '#3c8b33'], lane: '#ffffff',
+    side: ['tree', 'tree', 'flag', 'bush', 'banner', 'tree'], bg: 'hills' },
+  city: { sky: ['#f28c4b', '#ffd59a'], fog: '#ffcf9a', ground: ['#7d7f86', '#777980'],
+    road: ['#55575d', '#515359'], rumble: ['#f0f0f0', '#c0392b'], lane: '#fdfdfd',
+    side: ['house', 'lamp', 'tree', 'house', 'banner'], bg: 'city' },
+  night: { sky: ['#07081a', '#1f1550'], fog: '#1f1550', ground: ['#1a1d2a', '#171a26'],
+    road: ['#2c2f3b', '#292c37'], rumble: ['#ff2fa8', '#2ff3ff'], lane: '#ffe14d',
+    side: ['neonPole', 'lamp', 'banner', 'neonPole', 'house'], bg: 'citynight', night: true },
+};
+
+// Раскладки: [длина входа, удержание, выход, кривизна, высота холма]
+const TRACKS = [
+  { id: 'warehouse', name: 'Ночная смена', theme: 'warehouse', desc: 'Между стеллажами склада. Паллеты повсюду.',
+    layout: [[20, 30, 20, 0, 0], [25, 40, 25, 4, 0], [20, 30, 20, 0, 0], [25, 40, 25, -4, 0],
+             [15, 20, 15, 0, 0], [25, 50, 25, 3, 0], [20, 20, 20, -2, 0], [25, 40, 25, -5, 0], [20, 30, 20, 0, 0]] },
+  { id: 'golf', name: 'Гольф‑клуб', theme: 'golf', desc: 'Холмы, лужайки и флажки. Широкие повороты.',
+    layout: [[25, 40, 25, 0, 20], [30, 50, 30, 3, -25], [25, 30, 25, 0, 30], [30, 40, 30, -4, -15],
+             [20, 40, 20, 2, 0], [30, 30, 30, -2, 25], [25, 40, 25, 5, -30], [25, 30, 25, 0, 0]] },
+  { id: 'city', name: 'Набережная', theme: 'city', desc: 'Закатный город, крутые шиканы.',
+    layout: [[15, 20, 15, 0, 0], [15, 25, 15, 6, 0], [10, 10, 10, -6, 0], [20, 40, 20, 0, 10],
+             [20, 30, 20, -3, -10], [15, 20, 15, 6, 0], [15, 30, 15, -5, 0], [20, 40, 20, 0, 0], [20, 30, 20, 2, 0]] },
+  { id: 'night', name: 'Неон‑сити', theme: 'night', desc: 'Ночные огни и неон. Быстро и опасно.',
+    layout: [[20, 50, 20, 0, 0], [25, 30, 25, -5, 15], [20, 40, 20, 5, -15], [30, 60, 30, 2, 0],
+             [20, 30, 20, -6, 20], [20, 30, 20, 0, -20], [25, 40, 25, 4, 0], [20, 30, 20, 0, 0]] },
+];
+
+const AI_NAMES = ['Вжух', 'Турбо Петя', 'Гонзо', 'Шина', 'Аккум', 'Паллет', 'Клюшка', 'Лунка'];
