@@ -100,10 +100,10 @@
   const me = () => ({ name: myName(), car: sel.car, driver: sel.driver });
   $('bCreate').onclick = async () => { $('netErr').textContent = 'Создаю…';
     try { await Net.createRoom(me()); Net.setSettings({ track: sel.track, mode: sel.mode, laps: sel.laps }); $('netErr').textContent = ''; show('scrLobby'); renderLobby(); }
-    catch (e) { $('netErr').textContent = 'Не удалось загрузить сетевой модуль. Нужен интернет.'; } };
+    catch (e) { $('netErr').textContent = e.message || 'Не удалось подключиться к серверу'; } };
   $('bJoin').onclick = async () => { const code = $('codeInput').value.trim(); if (code.length < 5) { $('netErr').textContent = 'Введите 5‑значный код'; return; }
     $('netErr').textContent = 'Подключаюсь…';
-    try { await Net.joinRoom(code, me()); show('scrLobby'); renderLobby(); } catch (e) { $('netErr').textContent = 'Не удалось загрузить сетевой модуль. Нужен интернет.'; } };
+    try { await Net.joinRoom(code, me()); show('scrLobby'); renderLobby(); } catch (e) { $('netErr').textContent = e.message || 'Не удалось подключиться к серверу'; } };
   $('bNetBack').onclick = () => show('scrMain');
   $('bLobbyPick').onclick = () => openSetup('netPick');
   $('bLobbyTrack').onclick = () => openSetup('netTrack');

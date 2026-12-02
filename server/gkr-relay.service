@@ -1,0 +1,16 @@
+[Unit]
+Description=Golf Kart Racing WebSocket relay
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/golfkart/relay.py
+Restart=always
+RestartSec=3
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
