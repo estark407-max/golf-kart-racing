@@ -136,7 +136,7 @@
     Race.onLocalState = net ? a => Net.send({ t: 'st', a }) : null;
     Race.onThrow = net ? p => Net.send({ t: 'th', p: { id: p.id, owner: p.owner, dist: p.dist, x: p.x, speed: p.speed, life: p.life, target: p.target } }) : null;
     Race.onHit = net ? (k, p) => Net.send({ t: 'hit', k, p }) : null;
-    Race.onFinish = showResults; Race.onSfx = sfx;
+    Race.onFinish = showResults; Race.onSfx = sfx; Race.onQuality = showQuality;
     Race.input.autoGas = $('optAutoGas').checked;
     Race.start(cfg); mode = 'race'; paused = false; lastCount = 99;
     show(''); $('touch').classList.toggle('on', isTouch); $('pauseBtn').classList.add('on');
@@ -144,8 +144,13 @@
     $('tBrake').style.right = Race.input.autoGas ? '' : 'calc(max(14px, env(safe-area-inset-right)) + 104px)';
     if (isTouch) { try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) {} }
   }
+  let qualityT = 0;
+  function showQuality() {
+    const el = $('qualityMeme'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(qualityT); qualityT = setTimeout(() => el.classList.remove('on'), 1800);
+  }
   function showResults(st) {
-    mode = 'results'; $('touch').classList.remove('on'); $('pauseBtn').classList.remove('on'); engineGain(0);
+    mode = 'results'; $('touch').classList.remove('on'); $('pauseBtn').classList.remove('on'); $('qualityMeme').classList.remove('on'); engineGain(0);
     const mine = st.find(r => r.me);
     $('resTitle').textContent = (mine.place === 1 ? '🏆 Победа!' : `Вы ${mine.place}‑й`) + (Race.st && Race.st.player.score ? ` · ${Race.st.player.score} очков` : '');
     $('resTable').innerHTML = st.map(r => `<tr class="${r.me ? 'me' : ''}"><td><b>${r.place}</b></td><td>${esc(r.name)}</td><td style="color:#9aa3b2">${r.car}</td><td>${r.time ? Render.fmt(r.time) : '—'}</td></tr>`).join('');
@@ -154,7 +159,7 @@
   }
   $('bAgain').onclick = () => { if (Net.active) { Race.st = null; mode = 'menu'; show('scrLobby'); renderLobby(); } else { lastCfg.seed = Math.floor(Math.random() * 1e9); launch(lastCfg, false); } };
   $('bResMenu').onclick = toMenu;
-  function toMenu() { Race.st = null; mode = 'menu'; Net.leave(); engineGain(0); $('touch').classList.remove('on'); $('pauseBtn').classList.remove('on'); show('scrMain'); drawHero(); }
+  function toMenu() { Race.st = null; mode = 'menu'; Net.leave(); engineGain(0); $('touch').classList.remove('on'); $('pauseBtn').classList.remove('on'); $('qualityMeme').classList.remove('on'); show('scrMain'); drawHero(); }
   $('pauseBtn').onclick = () => togglePause();
   $('bResume').onclick = () => togglePause();
   $('bQuit').onclick = toMenu;

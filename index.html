@@ -72,6 +72,17 @@
   #pauseBtn.on { display: block; }
   .help { max-width: 560px; color: #d6dae2; line-height: 1.5; background: var(--panel); border-radius: 14px; padding: 14px 18px; }
   .help b { color: var(--acc2); }
+  /* мем «Качественно» за точный бросок */
+  #qualityMeme { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
+    height: min(55vh, 440px); width: auto; z-index: 6; pointer-events: none; opacity: 0; transform-origin: bottom right; }
+  #qualityMeme.on { animation: qualityPop 1.7s ease-out forwards; }
+  @keyframes qualityPop {
+    0% { opacity: 0; transform: scale(.4) rotate(6deg); }
+    10% { opacity: 1; transform: scale(1.05) rotate(-1deg); }
+    18% { transform: scale(1) rotate(0deg); }
+    78% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1); }
+  }
   @media (max-height: 500px) { h1 { margin-top: 6px; } #mainHero { width: min(360px, 60vw); } }
 </style>
 </head>
@@ -162,6 +173,7 @@
   <div class="row"><button class="btn main" id="bAgain">Ещё раз</button><button class="btn" id="bResMenu">В меню</button></div>
 </div>
 
+<img id="qualityMeme" src="img/kachestvenno.png" alt="">
 <button id="pauseBtn">❚❚</button>
 <div id="touch">
   <div class="tb" id="tLeft">◀</div><div class="tb" id="tRight">▶</div>

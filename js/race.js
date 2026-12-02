@@ -16,7 +16,7 @@ const lerp = (a, b, p) => a + (b - a) * p;
 
 const Race = {
   st: null, input: { left: false, right: false, gas: false, brake: false, steer: 0, throw: false, autoGas: false },
-  onLocalState: null, onThrow: null, onHit: null, onFinish: null, onSfx: null,
+  onLocalState: null, onThrow: null, onHit: null, onFinish: null, onSfx: null, onQuality: null,
 
   // ---------- Постройка трассы ----------
   build(track, mode, seed) {
@@ -229,6 +229,8 @@ const Race = {
       const tg = p.target && S.karts.find(k => k.id === p.target); if (tg) p.x += clamp(tg.x - p.x, -1, 1) * Math.min(1, dt * 2.2);
       for (const k of S.karts) { if (k.id === p.owner || p.dead) continue;
         if (Math.abs(k.dist - p.dist) < 220 && Math.abs(k.x - p.x) < 0.24) { p.dead = true;
+          // свои снаряды запоминаем: подтверждение попадания по сети придёт после удаления
+          if (p.owner === S.player.id) (S.myDeadProj = S.myDeadProj || {})[p.id] = true;
           if (k.type === 'player' || (k.type === 'ai' && S.cfg.authority)) this.applyHit(k, p.id); } }
     }
     S.proj = S.proj.filter(p => !p.dead && p.t < p.life);
@@ -236,9 +238,13 @@ const Race = {
   applyHit(k, pid) {
     const m = k.carD.stats.mass; k.slow = 2.6 - m * 0.12; k.speed *= 0.55; k.wobble = 0.5;
     if (k.type === 'player') { this.st.splat = 1; this.st.shake = 0.8; this.sfx('splat'); }
+    this.qualityCheck(pid);
     this.onHit && this.onHit(k.id, pid);
   },
-  remoteHit(kid, pid) { const S = this.st; const p = S.proj.find(q => q.id === pid); if (p) p.dead = true; const k = S.karts.find(q => q.id === kid); if (k) k.slow = Math.max(k.slow, 2); },
+  remoteHit(kid, pid) { const S = this.st; const p = S.proj.find(q => q.id === pid); if (p) p.dead = true; const k = S.karts.find(q => q.id === kid); if (k) k.slow = Math.max(k.slow, 2); this.qualityCheck(pid); },
+  // мем «Качественно» — только когда снаряд локального игрока попал в цель
+  qualityCheck(pid) { const S = this.st; if (!S) return; const p = S.proj.find(q => q.id === pid);
+    if ((p && p.owner === S.player.id) || (S.myDeadProj && S.myDeadProj[pid])) this.onQuality && this.onQuality(); },
 
   burst(type) { const S = this.st; const col = type === 'battery' ? '#2f86d8' : type === 'pallet' ? '#c99a5b' : '#e9eef3';
     for (let i = 0; i < 14; i++) S.fx.push({ x: (Math.random() - 0.5) * 0.4, y: 0.2, vx: (Math.random() - 0.5) * 1.4, vy: -Math.random() * 1.2 - 0.3, t: 0, life: 0.8, col }); },
